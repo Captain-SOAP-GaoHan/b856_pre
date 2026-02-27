@@ -3,7 +3,7 @@ import re
 # patterns
 
 NUM = "^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+\-]?\d+)?"
-UNIT = "^[a-z]+"
+UNIT = "^[a-zA-ZΩ]+"
 
 OP = "^[\\*/\\^]"
 
@@ -13,18 +13,38 @@ def parse(expr):
     expr = expr.strip()
     parts = []
     while len(expr)>0:
-        match = ""
-        for reg in [NUM, UNIT, OP]:
-            if match := re.match(reg, expr):
-                break
-        if match:
-            parts.append(expr[:match.end()])
-        elif match := re.match(BRACKETS, expr):
-            parts.append(parse(expr[1:match.end()-1]))
+        # Check for opening bracket
+        if expr[0] == '(':
+            # Find matching closing bracket
+            count = 1
+            end_idx = 1
+            while end_idx < len(expr) and count > 0:
+                if expr[end_idx] == '(':
+                    count += 1
+                elif expr[end_idx] == ')':
+                    count -= 1
+                end_idx += 1
+            
+            if count != 0:
+                print("ERROR: Mismatched brackets")
+                return False
+            
+            # Parse the content inside the brackets
+            bracket_content = expr[1:end_idx-1]
+            parts.append(parse(bracket_content))
+            expr = expr[end_idx:].strip()
         else:
-            print("ERROR")
-            return False
-        expr = expr[match.end():].strip()
+            # Check for other patterns
+            match = ""
+            for reg in [NUM, UNIT, OP]:
+                if match := re.match(reg, expr):
+                    break
+            if match:
+                parts.append(expr[:match.end()])
+                expr = expr[match.end():].strip()
+            else:
+                print("ERROR")
+                return False
 
     return parts
 
@@ -34,7 +54,7 @@ def readfile(filename):
     units = []
     properties = []
     
-    with open(filename) as f:
+    with open(filename, encoding='utf-8') as f:
         properties = f.readline().strip().split(',')
         for line in f:
             spline = line.split(',')

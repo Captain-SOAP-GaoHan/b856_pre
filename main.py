@@ -133,9 +133,9 @@ def convert_expression(expression):
     
     # Parse the expression
     parsed_expr = parse.parse(expression)
-    grouped_expr = group_exponents(parsed_expr)
     if not parsed_expr:
         return "Error parsing expression"
+    grouped_expr = group_exponents(parsed_expr)
     
     try:
         # Calculate base units
